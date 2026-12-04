@@ -139,16 +139,31 @@ function selectedOptions(){return[...document.querySelectorAll('#commandOptions 
 function selectedMode(){return document.querySelector('input[name="mode"]:checked').value;}
 function selectedOltDevice(title,device){const forced=document.getElementById('oltDevice').value;if(forced!=='AUTO')return forced;const s=`${title} ${device}`;if(/AN6000/i.test(s))return'FIBERHOME_AN6000';if(/AN5000/i.test(s))return'FIBERHOME_AN5000';if(/MA5800/i.test(s))return'HUAWEI_5800';if(/MA5608T|_01HW|_01FH/i.test(s))return'HUAWEI_5608';return'HUAWEI_5608';}
 
-function loginBlock(mode,device,vendor){
+function deriveHuaweiOltName(title,device){
+  const current=normalizeDevice(device);
+  if(/^OX_[A-Z0-9_]+$/i.test(current))return current;
+
+  const text=cleanText(title||'');
+  const existing=text.match(/(OX_[A-Z0-9_]+?)_\d+\/\d+\/\d+(?=\||\s|$)/i);
+  if(existing)return existing[1];
+
+  const site=text.match(/(?:^|\b)(\d{4})_(\d{3})(?=-|\b)/);
+  if(site)return `OX_${site[1]}_${site[2]}_ZZ_01HW`;
+
+  return '[OLT-NAME]';
+}
+
+function loginBlock(mode,device,vendor,title){
   const c=normalizeDevice(device);
+  const huaweiOltName=deriveHuaweiOltName(title,device);
   if(mode==='ME')return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\nssh [username]@${c}\n\nPassword : [password]\n`;
   if(vendor==='FIBERHOME_AN6000')return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${c!=='-'?c.toLowerCase():'[OLT-NAME]'}\n\nUser name : [username]\nUser password : [password]\n\nconfig\n`;
   if(vendor==='FIBERHOME_AN5000')return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${c!=='-'?c.toLowerCase():'[OLT-NAME]'}\n\nUser name : [username]\nUser password : [password]\n`;
-  return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${c!=='-'?c.toLowerCase():'[OLT-NAME]'}\n\nUser name : [username]\nUser password : [password]\n\nenable\nconfig\n`;
+  return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${huaweiOltName.toLowerCase()}\n\nUser name : [username]\nUser password : [password]\n\nenable\nconfig\n`;
 }
 
 function meCommands(device,intf,opts){
-  let out=loginBlock('ME',device,'ME');const real=isRealMeInterface(intf),cli=real?intf.cli:'-',short=real?cli.replace(/\s+/g,''):'-',port=intf&&intf.portOnly?intf.portOnly:'-';out+=`\nDEVICE : ${device}\nPORT : ${real?cli:port}\n`;
+  let out=loginBlock('ME',device,'ME','');const real=isRealMeInterface(intf),cli=real?intf.cli:'-',short=real?cli.replace(/\s+/g,''):'-',port=intf&&intf.portOnly?intf.portOnly:'-';out+=`\nDEVICE : ${device}\nPORT : ${real?cli:port}\n`;
   if(opts.includes('mode'))out+=`\n# เข้า Mode แก้ไข / ออกจาก Interface\nsystem-view\n# quit\n`;
   if(opts.includes('interface'))out+=real?`\n# Description / Port Status / Power / SFP / CRC\ndisplay interface description\ndisplay interface ${cli}\n`:`\n# ค้นหา Interface จริงก่อน\ndisplay interface description | include ${port}\n`;
   if(opts.includes('crc'))out+=real?`\n# CRC / Error\ndisplay interface brief\ndisplay interface brief | include ${short}\ndisplay interface ${cli}\n`:`\n# CRC: ค้นหา Interface จริงก่อน\ndisplay interface description | include ${port}\n`;
@@ -163,7 +178,7 @@ function meCommands(device,intf,opts){
 }
 
 function huaweiOltCommands(device,intf,opts,title,vendor){
-  let out=loginBlock('OLT',device,vendor);const slot=intf&&intf.slot?intf.slot:'[slot]',port=intf&&intf.port?intf.port:'[port]',card=vendor==='HUAWEI_5800'?'mpu':'mcu',model=vendor==='HUAWEI_5800'?'MA5800':'MA5608T';out+=`\nDEVICE : ${device}\nOLT MODEL : ${model}\nSLOT/PORT : 0/${slot}/${port}\n`;
+  let out=loginBlock('OLT',device,vendor,title);const slot=intf&&intf.slot?intf.slot:'[slot]',port=intf&&intf.port?intf.port:'[port]',card=vendor==='HUAWEI_5800'?'mpu':'mcu',model=vendor==='HUAWEI_5800'?'MA5800':'MA5608T';out+=`\nDEVICE : ${device}\nOLT MODEL : ${model}\nSLOT/PORT : 0/${slot}/${port}\n`;
   if(opts.includes('mode'))out+=`\n# เข้า Mode แก้ไข / ออกจาก Interface\nenable\nconfig\n# quit\n`;
   if(opts.includes('slot'))out+=`\n# Slot / Card\ndisplay board 0\n`;
   if(opts.includes('interface'))out+=`\n# Port Status\ndisplay board 0/${slot}\n`;
@@ -180,7 +195,7 @@ function huaweiOltCommands(device,intf,opts,title,vendor){
 }
 
 function fiberhomeAn5000Commands(device,intf,opts){
-  let out=loginBlock('OLT',device,'FIBERHOME_AN5000');const slot=intf&&intf.slot?intf.slot:'[slot]',port=intf&&intf.port?intf.port:'[port]';out+=`\nDEVICE : ${device}\nOLT MODEL : FiberHome AN5000\nSLOT/PORT : ${slot}/${port}\n`;
+  let out=loginBlock('OLT',device,'FIBERHOME_AN5000','');const slot=intf&&intf.slot?intf.slot:'[slot]',port=intf&&intf.port?intf.port:'[port]';out+=`\nDEVICE : ${device}\nOLT MODEL : FiberHome AN5000\nSLOT/PORT : ${slot}/${port}\n`;
   if(opts.includes('mode'))out+=`\n# ออกจาก Interface / กลับหนึ่งระดับ\ncd .\n`;
   if(opts.includes('slot'))out+=`\n# Slot / Card\nshowcard\n`;
   if(opts.includes('topology'))out+=`\n# Port Description / LLDP\ncd protocol\ncd lldp\nshow lldp neighbor_information brief\ncd .\ncd .\n`;
@@ -193,7 +208,7 @@ function fiberhomeAn5000Commands(device,intf,opts){
 }
 
 function fiberhomeAn6000Commands(device,intf,opts){
-  let out=loginBlock('OLT',device,'FIBERHOME_AN6000');const slot=intf&&intf.slot?intf.slot:'[slot]',port=intf&&intf.port?intf.port:'[port]';out+=`\nDEVICE : ${device}\nOLT MODEL : FiberHome AN6000\nSLOT/PORT : 1/${slot}/${port}\n`;
+  let out=loginBlock('OLT',device,'FIBERHOME_AN6000','');const slot=intf&&intf.slot?intf.slot:'[slot]',port=intf&&intf.port?intf.port:'[port]';out+=`\nDEVICE : ${device}\nOLT MODEL : FiberHome AN6000\nSLOT/PORT : 1/${slot}/${port}\n`;
   if(opts.includes('mode'))out+=`\n# เข้า Mode แก้ไข / ออกจาก Interface\nconfig\n# quit\n`;
   if(opts.includes('slot'))out+=`\n# Slot / Card\nshow card\n`;
   if(opts.includes('topology'))out+=`\n# Port Description / LLDP\nshow lldp neighbor-information brief\n`;
