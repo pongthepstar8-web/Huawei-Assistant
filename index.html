@@ -1,248 +1,71 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Network NOC / OLT Assistant</title>
-  <style>
-    :root {
-      --primary:#1565c0; --primary-dark:#0d47a1; --orange:#ef6c00;
-      --purple:#6a1b9a; --red:#c62828; --text:#1f2937;
-      --muted:#64748b; --border:#d8e0ea; --card:#fff;
-      --shadow:0 16px 40px rgba(15,23,42,.12); --radius:18px;
-    }
-    *{box-sizing:border-box}
-    body{margin:0;padding:24px;font-family:"Segoe UI",Tahoma,sans-serif;color:var(--text);background:radial-gradient(circle at top left,rgba(21,101,192,.15),transparent 30%),linear-gradient(135deg,#eef3f9,#f8fafc)}
-    .container{max-width:1380px;margin:auto}.card{background:rgba(255,255,255,.97);padding:26px;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.75)}
-    .app-header,.panel-header{display:flex;align-items:center;justify-content:space-between;gap:16px}.app-header{padding:6px 4px 22px;border-bottom:1px solid var(--border);margin-bottom:22px}.brand{display:flex;align-items:center;gap:14px}.brand-icon{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#1976d2,#0d47a1);display:grid;place-items:center;color:#fff;font-size:26px;box-shadow:0 10px 24px rgba(21,101,192,.35)}
-    h1{margin:0;font-size:34px;color:var(--primary)}.brand p,.panel-subtitle{margin:5px 0 0;color:var(--muted);font-size:13px}.status-pill{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px}
-    .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:18px}.panel-title{margin:0;font-size:20px;font-weight:800}.hint{color:var(--muted);font-size:12px;background:#f8fafc;border:1px solid var(--border);border-radius:999px;padding:7px 10px}
-    textarea{width:100%;border:1px solid #cfd8e3;border-radius:14px;padding:16px;font-size:14px;line-height:1.6;resize:vertical;font-family:Consolas,"Cascadia Mono",monospace;outline:none;background:#fff}textarea:focus{border-color:#1976d2;box-shadow:0 0 0 4px rgba(25,118,210,.12)}#jobInput{min-height:220px}#result{min-height:700px;background:#0f172a;color:#dbeafe;border-color:#1e293b;font-size:13px}
-    .command-grid{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:10px;margin-top:14px}.option{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);border-radius:12px;background:#f8fafc;cursor:pointer}.option:hover{border-color:#93c5fd;background:#eff6ff}.option input{margin-top:3px;accent-color:#1565c0}.option strong{display:block;font-size:13px}.option small{display:block;color:var(--muted);margin-top:3px;line-height:1.35}.safety-option{border-color:#fecaca;background:#fff7f7}
-    .mode-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.mode-chip{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--border);border-radius:999px;background:#fff;font-weight:700;font-size:13px}.mode-chip input{accent-color:#1565c0}.device-select{border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:#fff;color:var(--text);font-weight:700;min-width:220px}
-    .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}button{border:0;border-radius:14px;padding:14px 16px;color:#fff;font-weight:800;cursor:pointer;font-size:15px;min-height:52px;transition:.2s}button:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(15,23,42,.22)}.me{background:linear-gradient(135deg,#2196f3,#0d47a1)}.olt{background:linear-gradient(135deg,#ff9800,#e65100)}.select-all{background:linear-gradient(135deg,#8e24aa,#4a148c)}.clear{background:linear-gradient(135deg,#ef4444,#b91c1c)}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.mini-btn{min-height:auto;padding:8px 12px;border:1px solid var(--border);background:#fff;color:#334155;border-radius:10px;font-size:13px;box-shadow:none}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
-    @media(max-width:1000px){.command-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){body{padding:10px}.card{padding:15px}.app-header,.panel-header{align-items:flex-start;flex-direction:column}.command-grid,.buttons{grid-template-columns:1fr}h1{font-size:27px}.hint{white-space:normal}.device-select{width:100%}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Network NOC / OLT Assistant</title>
+<style>
+:root{--primary:#1565c0;--dark:#0f172a;--muted:#64748b;--border:#d8e0ea;--shadow:0 16px 40px rgba(15,23,42,.12)}
+*{box-sizing:border-box}body{margin:0;padding:24px;font-family:"Segoe UI",Tahoma,sans-serif;color:#1f2937;background:linear-gradient(135deg,#eef3f9,#f8fafc)}
+.container{max-width:1380px;margin:auto}.card{background:#fff;padding:26px;border-radius:18px;box-shadow:var(--shadow)}
+.app-header,.panel-header,.mode-row,.toolbar{display:flex;align-items:center;gap:12px}.app-header,.panel-header{justify-content:space-between}.app-header{padding-bottom:20px;border-bottom:1px solid var(--border)}
+h1{margin:0;color:var(--primary)}.sub{color:var(--muted);font-size:13px}.panel{border:1px solid var(--border);border-radius:16px;padding:18px;margin-top:18px}.panel-title{margin:0}
+textarea{width:100%;margin-top:14px;border:1px solid #cfd8e3;border-radius:14px;padding:16px;font:14px/1.6 Consolas,monospace;resize:vertical}#jobInput{min-height:220px}#result{min-height:700px;background:var(--dark);color:#dbeafe}
+.mode-row{margin:14px 0;flex-wrap:wrap}.chip,.option{border:1px solid var(--border);border-radius:12px;padding:10px;background:#f8fafc}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.option{display:flex;gap:8px}.buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+button{border:0;border-radius:12px;padding:13px;color:#fff;font-weight:700;cursor:pointer;background:#1565c0}.orange{background:#ef6c00}.purple{background:#6a1b9a}.red{background:#c62828}.mini{background:#fff;color:#334155;border:1px solid var(--border);padding:8px}
+select{padding:9px;border:1px solid var(--border);border-radius:9px}@media(max-width:800px){.grid,.buttons{grid-template-columns:1fr}.app-header,.panel-header{align-items:flex-start;flex-direction:column}body{padding:10px}}
+</style>
 </head>
-<body>
-<div class="container"><div class="card">
-  <div class="app-header">
-    <div class="brand"><div class="brand-icon">🔧</div><div><h1>Network Assistant</h1><p>ME / MME / Huawei OLT / FiberHome OLT พร้อมคำสั่ง Login และคำสั่งตรวจสอบ</p></div></div>
-    <div class="status-pill">● Tool Ready</div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-header"><div><h2 class="panel-title">📥 Job Ticket</h2><div class="panel-subtitle">วาง Title แล้วเลือกโหมด อุปกรณ์ และหัวข้อคำสั่ง</div></div><div class="hint">Login / enable / config จะถูกสร้างก่อนเสมอ</div></div>
-    <textarea id="jobInput" placeholder="ตัวอย่าง:
-3701_113-[75]SitePriority=2(FBB-2)|3BB ERPS Loop Broken,-|ME-3701-101_GigabitEthernet0/2/0__-__OX_3701_113_ZZ_01FH_0/9/1|
-
-ME_2517_032-3BB_Metronet CRC Error -ME-2517-32_V354 25GE0-2-19 to ME-2517-34(KKN)_link2_0/1/1_OFC-null"></textarea>
-
-    <div class="mode-row">
-      <span style="font-weight:800">โหมด:</span>
-      <label class="mode-chip"><input type="radio" name="mode" value="ME" checked> ME / MME</label>
-      <label class="mode-chip"><input type="radio" name="mode" value="OLT"> OLT</label>
-      <label class="mode-chip"><input type="checkbox" id="bothSides" checked> แสดง Local และ Peer</label>
-    </div>
-
-    <div class="mode-row" id="oltDeviceRow" style="display:none">
-      <span style="font-weight:800">รุ่น OLT:</span>
-      <select id="oltDevice" class="device-select">
-        <option value="AUTO">Auto Detect</option>
-        <option value="HUAWEI_5608">Huawei MA5608T</option>
-        <option value="HUAWEI_5800">Huawei MA5800</option>
-        <option value="FIBERHOME_AN5000">FiberHome AN5000</option>
-        <option value="FIBERHOME_AN6000">FiberHome AN6000</option>
-      </select>
-    </div>
-
-    <div class="command-grid" id="commandOptions">
-      <label class="option"><input type="checkbox" value="mode" checked><span><strong>เข้า/ออก Mode</strong><small>Mode แก้ไข และออกจาก Interface</small></span></label>
-      <label class="option"><input type="checkbox" value="slot" checked><span><strong>Slot / Card</strong><small>ดู Board หรือ Card</small></span></label>
-      <label class="option"><input type="checkbox" value="interface" checked><span><strong>Port Status</strong><small>UP/DOWN และสถานะ Port</small></span></label>
-      <label class="option"><input type="checkbox" value="topology" checked><span><strong>Description / LLDP</strong><small>ตรวจ Peer และ Topology</small></span></label>
-      <label class="option"><input type="checkbox" value="optical" checked><span><strong>Optical Power</strong><small>RX/TX, DDM, ค่าแสง</small></span></label>
-      <label class="option"><input type="checkbox" value="crc" checked><span><strong>CRC / Statistics</strong><small>ดู Error Counter</small></span></label>
-      <label class="option"><input type="checkbox" value="battery"><span><strong>Power / Battery</strong><small>PSU, Battery, AC/DC Alarm</small></span></label>
-      <label class="option"><input type="checkbox" value="alarm" checked><span><strong>Alarm / Log</strong><small>Active Alarm และ Log</small></span></label>
-      <label class="option"><input type="checkbox" value="config"><span><strong>Configuration</strong><small>ดู Current Configuration</small></span></label>
-      <label class="option"><input type="checkbox" value="ont"><span><strong>GPON / ONT</strong><small>ONT Optical และ Battery State</small></span></label>
-      <label class="option safety-option"><input type="checkbox" value="reset"><span><strong>Clear Counter</strong><small>รีเซ็ต Counter หลังได้รับอนุญาต</small></span></label>
-      <label class="option safety-option"><input type="checkbox" value="bounce"><span><strong>Port Bounce</strong><small>ปิด/เปิด Port ต้องเช็ค Topology</small></span></label>
-    </div>
-
-    <div class="buttons">
-      <button class="me" onclick="generateSelected()">⚙️ สร้างคำสั่งที่เลือก</button>
-      <button class="olt" onclick="presetForMode()">🧭 เลือกชุดแนะนำ</button>
-      <button class="select-all" onclick="toggleAllOptions()">☑ เลือก/ยกเลิกทั้งหมด</button>
-      <button class="clear" onclick="clearAll()">🗑 Clear</button>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-header"><div><h2 class="panel-title">📄 Command Result</h2><div class="panel-subtitle">เริ่มจาก Login แล้วตามด้วยคำสั่งที่เลือก</div></div><div class="toolbar"><button class="mini-btn" onclick="copyResult()">📋 Copy</button><button class="mini-btn" onclick="document.getElementById('result').value=''">🧹 Clear Result</button></div></div>
-    <textarea id="result"></textarea>
-  </div>
-  <div class="footer">Network Assistant Toolkit • ไม่บันทึก Username หรือ Password จริงในไฟล์</div>
+<body><div class="container"><div class="card">
+<div class="app-header"><div><h1>🔧 Network Assistant</h1><div class="sub">ME / MME / Huawei OLT / FiberHome OLT</div></div><b style="color:#047857">● Tool Ready</b></div>
+<div class="panel"><div class="panel-header"><div><h2 class="panel-title">📥 Job Ticket</h2><div class="sub">วาง Title แล้วเลือกโหมดและคำสั่ง</div></div></div>
+<textarea id="jobInput" placeholder="วาง Title ที่นี่"></textarea>
+<div class="mode-row"><b>โหมด:</b><label class="chip"><input type="radio" name="mode" value="ME" checked> ME / MME</label><label class="chip"><input type="radio" name="mode" value="OLT"> OLT</label><label class="chip"><input type="checkbox" id="bothSides" checked> แสดง Local และ Peer</label></div>
+<div class="mode-row" id="oltRow" style="display:none"><b>รุ่น OLT:</b><select id="oltDevice"><option value="AUTO">Auto Detect</option><option value="HUAWEI_5608">Huawei MA5608T</option><option value="HUAWEI_5800">Huawei MA5800</option><option value="FIBERHOME_AN5000">FiberHome AN5000</option><option value="FIBERHOME_AN6000">FiberHome AN6000</option></select></div>
+<div class="grid" id="commandOptions">
+<label class="option"><input type="checkbox" value="mode" checked>เข้า/ออก Mode</label><label class="option"><input type="checkbox" value="slot" checked>Slot / Card</label><label class="option"><input type="checkbox" value="interface" checked>Port Status</label><label class="option"><input type="checkbox" value="topology" checked>Description / LLDP</label><label class="option"><input type="checkbox" value="optical" checked>Optical Power</label><label class="option"><input type="checkbox" value="crc" checked>CRC / Statistics</label><label class="option"><input type="checkbox" value="battery">Power / Battery</label><label class="option"><input type="checkbox" value="alarm" checked>Alarm / Log</label><label class="option"><input type="checkbox" value="config">Configuration</label><label class="option"><input type="checkbox" value="ont">GPON / ONT</label><label class="option"><input type="checkbox" value="reset">Clear Counter</label><label class="option"><input type="checkbox" value="bounce">Port Bounce</label>
+</div><div class="buttons"><button onclick="generateSelected()">⚙️ สร้างคำสั่งที่เลือก</button><button class="orange" onclick="presetForMode()">🧭 เลือกชุดแนะนำ</button><button class="purple" onclick="toggleAllOptions()">☑ เลือก/ยกเลิกทั้งหมด</button><button class="red" onclick="clearAll()">🗑 Clear</button></div></div>
+<div class="panel"><div class="panel-header"><div><h2 class="panel-title">📄 Command Result</h2></div><div class="toolbar"><button class="mini" onclick="copyResult()">📋 Copy</button><button class="mini" onclick="result.value=''">🧹 Clear Result</button></div></div><textarea id="result"></textarea></div>
 </div></div>
-
 <script>
 function checkFactoryAuth(){
-  const auth=JSON.parse(localStorage.getItem('factoryAuth'));
-  if(!auth){location.replace('https://pongthepstar8-web.github.io/tool-launcher/');return false;}
-  const expireTime=8*60*60*1000;
-  if(Date.now()-auth.loginTime>expireTime){localStorage.clear();location.replace('https://pongthepstar8-web.github.io/tool-launcher/');return false;}
-  return true;
+ const raw=localStorage.getItem('factoryAuth');
+ if(!raw){location.replace('https://pongthepstar8-web.github.io/tool-launcher/');return false;}
+ try{const auth=JSON.parse(raw);if(!auth.loginTime||Date.now()-auth.loginTime>8*60*60*1000){localStorage.clear();location.replace('https://pongthepstar8-web.github.io/tool-launcher/');return false;}}catch(e){localStorage.clear();location.replace('https://pongthepstar8-web.github.io/tool-launcher/');return false;}
+ return true;
 }
 checkFactoryAuth();
-
-function decodeHtmlEntities(text){const t=document.createElement('textarea');t.innerHTML=text;return t.value;}
-function cleanText(text){let o=String(text||'');o=o.replace(/<br\s*[^>]*>/gi,'\n').replace(/&lt;br\s*[^&]*&gt;/gi,'\n').replace(/&amp;lt;br\s*[^&]*&amp;gt;/gi,'\n');o=decodeHtmlEntities(o);o=o.replace(/<br\s*[^>]*>/gi,'\n').replace(/<[^>]*>/g,'');return o.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim();}
-function normalizeDevice(name){return String(name||'-').replace(/_V\d+.*/i,'').replace(/\([A-Z]+\)/i,'').trim();}
-
-function parseInterface(token,fallbackType){
-  if(!token)return null;
-  const m=String(token).replace(/[()]/g,'').match(/^(GigabitEthernet|GE|10GE|25GE|40GE|100GE)?\s*(\d+)[\/_-](\d+)[\/_-](\d+)$/i);
-  if(!m)return null;
-  let type=m[1]||fallbackType||'GigabitEthernet';
-  if(/^GE$/i.test(type))type='GigabitEthernet';
-  const portOnly=`${m[2]}/${m[3]}/${m[4]}`;
-  return{type,frame:m[2],slot:m[3],port:m[4],portOnly,cli:`${type} ${portOnly}`,display:`${type} ${portOnly}`};
+function cleanText(s){const t=document.createElement('textarea');t.innerHTML=String(s||'').replace(/<br\s*\/?>/gi,'\n');return t.value.replace(/<[^>]*>/g,'').replace(/\r/g,'').trim();}
+function siteCode(name){const m=String(name||'').match(/(?:M?ME)[-_](\d{4})[-_](\d{1,3})/i);return m?`${m[1]}_${m[2].padStart(3,'0')}`:String(name||'-');}
+function normalizeDevice(s){return String(s||'-').replace(/_V\d+.*/i,'').replace(/\([A-Z]+\)/i,'').trim();}
+function parseInterface(token,fallback='GigabitEthernet'){
+ const s=String(token||'').replace(/[()]/g,'').replace(/_/g,'/').replace(/-/g,'/');
+ const m=s.match(/^(GigabitEthernet|GE|10GE|25GE|40GE|100GE)?\s*(\d+)\/(\d+)\/(\d+)$/i);if(!m)return null;
+ let type=m[1]||fallback;if(/^GE$/i.test(type))type='GigabitEthernet';const portOnly=`${m[2]}/${m[3]}/${m[4]}`;return{type,frame:m[2],slot:m[3],port:m[4],portOnly,cli:`${type} ${portOnly}`,display:`${type} ${portOnly}`};
 }
-function genericPort(portText){if(!portText)return null;const p=String(portText).replace(/_/g,'/').replace(/-/g,'/').trim();const m=p.match(/^(\d+)\/(\d+)\/(\d+)$/);return m?{type:'PORT',frame:m[1],slot:m[2],port:m[3],portOnly:`${m[1]}/${m[2]}/${m[3]}`,display:`${m[1]}/${m[2]}/${m[3]}`}:null;}
-
+function addUnique(a,x){if(!x.localInterface||!x.peerInterface)return;const k=[x.localDevice,x.localInterface.portOnly,x.peerDevice,x.peerInterface.portOnly].join('|');if(!a.some(y=>y.key===k))a.push({...x,key:k});}
 function parseTicket(input){
-  const text=cleanText(input),links=[];let m;
-  const crcPeer=/3BB_Metronet\s+CRC\s+Error\s+-?(ME-\d+-\d+)(?:_V\d+)?\s+((?:GigabitEthernet|GE|10GE|25GE|40GE|100GE)\d+[\/_-]\d+[\/_-]\d+)\s+to\s+(ME-\d+-\d+)(?:\([A-Z]+\))?_link\d*_(\d+\/\d+\/\d+)_OFC-null/gi;
-  while((m=crcPeer.exec(text)))links.push({localDevice:normalizeDevice(m[1]),localInterface:parseInterface(m[2]),peerDevice:normalizeDevice(m[3]),peerInterface:genericPort(m[4]),kind:'CRC_PEER_DISCOVERY'});
-  const crcPair=/3BB_Metronet\s+CRC\s+Error\s+(MME-\d+-\d+|ME-\d+-\d+)_([0-9]+\/[0-9]+\/[0-9]+)\s+(MME-\d+-\d+|ME-\d+-\d+)_([0-9]+\/[0-9]+\/[0-9]+)/gi;
-  while((m=crcPair.exec(text)))links.push({localDevice:normalizeDevice(m[1]),localInterface:parseInterface(m[2],'GigabitEthernet'),peerDevice:normalizeDevice(m[3]),peerInterface:parseInterface(m[4],'GigabitEthernet'),kind:'CRC_PAIR'});
-  const meOxInterface=/(ME-\d+-\d+(?:_V\d+)?)_((?:GigabitEthernet|GE|10GE|25GE|40GE|100GE)\d+[\/_-]\d+[\/_-]\d+)__-__(OX_[A-Z0-9_]+?)_(\d+\/\d+\/\d+)(?=\||\s|$)/gi;
-  while((m=meOxInterface.exec(text)))links.push({localDevice:normalizeDevice(m[1]),localInterface:parseInterface(m[2],'GigabitEthernet'),peerDevice:m[3],peerInterface:genericPort(m[4]),kind:'ME_INTERFACE_OX'});
-  const meOxGeneric=/(ME-\d+-\d+(?:_V\d+)?)_(\d+\/\d+\/\d+)__-__(OX_[A-Z0-9_]+?)_(\d+\/\d+\/\d+)(?=\||\s|$)/gi;
-  while((m=meOxGeneric.exec(text)))links.push({localDevice:normalizeDevice(m[1]),localInterface:genericPort(m[2]),peerDevice:m[3],peerInterface:genericPort(m[4]),kind:'ME_GENERIC_OX'});
-  const meMe=/(ME-\d+-\d+|MME-\d+-\d+)_((?:GigabitEthernet|GE|10GE|25GE|40GE|100GE)\d+[\/_-]\d+[\/_-]\d+)__-__(ME-\d+-\d+|MME-\d+-\d+)_((?:GigabitEthernet|GE|10GE|25GE|40GE|100GE)\d+[\/_-]\d+[\/_-]\d+)/gi;
-  while((m=meMe.exec(text)))links.push({localDevice:normalizeDevice(m[1]),localInterface:parseInterface(m[2]),peerDevice:normalizeDevice(m[3]),peerInterface:parseInterface(m[4]),kind:'ME_ME'});
-  const devices=[];let dm;const meDev=/(?:MME-\d+-\d+|ME-\d+-\d+)/gi;while((dm=meDev.exec(text)))devices.push(normalizeDevice(dm[0]));const oxDev=/(OX_[A-Z0-9_]+?)_\d+\/\d+\/\d+(?=\||\s|$)/gi;while((dm=oxDev.exec(text)))devices.push(dm[1]);
-  return{text,links,devices:[...new Set(devices)],priority:(text.match(/SitePriority\s*=\s*(\d+)/i)||[])[1]||'-',job:/CRC/i.test(text)?'CRC ERROR':/ERPS\s+Loop\s+Broken/i.test(text)?'ERPS LOOP BROKEN':/LINK DOWN/i.test(text)?'LINK DOWN':/\bLOS\b/i.test(text)?'LOS':'UNKNOWN'};
+ const text=cleanText(input),links=[];let m;
+ // รูปแบบ: ME-3401-40_V541 GigabitEthernet0-1-1 to MME-3404-31(LEI)_link1_0/1/4_OFC-null
+ const p1=/(M?ME-\d{4}-\d{1,3})(?:_V\d+)?\s+((?:GigabitEthernet|GE|10GE|25GE|40GE|100GE)\d+[\/_-]\d+[\/_-]\d+)\s+to\s+(M?ME-\d{4}-\d{1,3})(?:\([A-Z]+\))?_link\d*_(\d+\/\d+\/\d+)_OFC-(?:null|[^\s]+)/gi;
+ while((m=p1.exec(text)))addUnique(links,{localDevice:normalizeDevice(m[1]),localInterface:parseInterface(m[2]),peerDevice:normalizeDevice(m[3]),peerInterface:parseInterface(m[4]),kind:'CRC_LINK'});
+ // รูปแบบ: Link CRC Error ME-3803-63_V529 (GE0/2/0) to ME-3808-62 (GE0/2/1), ตัดรายการซ้ำอัตโนมัติ
+ const p2=/(M?ME-\d{4}-\d{1,3})(?:_V\d+)?\s*\(((?:GigabitEthernet|GE|10GE|25GE|40GE|100GE)\d+[\/_-]\d+[\/_-]\d+)\)\s+to\s+(M?ME-\d{4}-\d{1,3})(?:_V\d+)?(?:\([A-Z]+\))?\s*\(((?:GigabitEthernet|GE|10GE|25GE|40GE|100GE)\d+[\/_-]\d+[\/_-]\d+)\)/gi;
+ while((m=p2.exec(text)))addUnique(links,{localDevice:normalizeDevice(m[1]),localInterface:parseInterface(m[2]),peerDevice:normalizeDevice(m[3]),peerInterface:parseInterface(m[4]),kind:'CRC_PAIR'});
+ // รูปแบบเดิม ME __-__ OX
+ const p3=/(M?ME-\d+-\d+(?:_V\d+)?)_((?:GigabitEthernet|GE|10GE|25GE|40GE|100GE)\d+[\/_-]\d+[\/_-]\d+)__-__(OX_[A-Z0-9_]+?)_(\d+\/\d+\/\d+)/gi;
+ while((m=p3.exec(text)))addUnique(links,{localDevice:normalizeDevice(m[1]),localInterface:parseInterface(m[2]),peerDevice:m[3],peerInterface:parseInterface(m[4]),kind:'ME_OX'});
+ return{text,links,priority:(text.match(/SitePriority\s*=\s*(\d+)/i)||[])[1]||'-',job:/CRC/i.test(text)?'CRC ERROR':/ERPS\s+Loop\s+Broken/i.test(text)?'ERPS LOOP BROKEN':/LINK DOWN/i.test(text)?'LINK DOWN':/\bLOS\b/i.test(text)?'LOS':'UNKNOWN'};
 }
-
-function isOlt(name){return/^(OX_|OLT)/i.test(name||'');}
-function isRealMeInterface(i){return i&&['GigabitEthernet','10GE','25GE','40GE','100GE'].includes(i.type);}
-function chooseContext(parsed,mode){
-  if(mode==='OLT'){const l=parsed.links.find(x=>isOlt(x.localDevice)||isOlt(x.peerDevice));if(l)return isOlt(l.peerDevice)?{localDevice:l.peerDevice,localInterface:l.peerInterface,peerDevice:l.localDevice,peerInterface:l.localInterface}:{localDevice:l.localDevice,localInterface:l.localInterface,peerDevice:l.peerDevice,peerInterface:l.peerInterface};}
-  if(mode==='ME'){const r=parsed.links.find(x=>!isOlt(x.localDevice)&&isRealMeInterface(x.localInterface));if(r)return{localDevice:r.localDevice,localInterface:r.localInterface,peerDevice:r.peerDevice,peerInterface:r.peerInterface};const a=parsed.links.find(x=>!isOlt(x.localDevice));if(a)return{localDevice:a.localDevice,localInterface:a.localInterface,peerDevice:a.peerDevice,peerInterface:a.peerInterface};}
-  const f=parsed.links[0];return f?{localDevice:f.localDevice,localInterface:f.localInterface,peerDevice:f.peerDevice,peerInterface:f.peerInterface}:{localDevice:parsed.devices[0]||'-',localInterface:null,peerDevice:parsed.devices[1]||'-',peerInterface:null};
-}
-
-function selectedOptions(){return[...document.querySelectorAll('#commandOptions input:checked')].map(x=>x.value);}
-function selectedMode(){return document.querySelector('input[name="mode"]:checked').value;}
-function selectedOltDevice(title,device){const forced=document.getElementById('oltDevice').value;if(forced!=='AUTO')return forced;const s=`${title} ${device}`;if(/AN6000/i.test(s))return'FIBERHOME_AN6000';if(/AN5000/i.test(s))return'FIBERHOME_AN5000';if(/MA5800/i.test(s))return'HUAWEI_5800';if(/MA5608T|_01HW|_01FH/i.test(s))return'HUAWEI_5608';return'HUAWEI_5608';}
-
-function deriveHuaweiOltName(title,device){
-  const current=normalizeDevice(device);
-  if(/^OX_[A-Z0-9_]+$/i.test(current))return current;
-
-  const text=cleanText(title||'');
-  const existing=text.match(/(OX_[A-Z0-9_]+?)_\d+\/\d+\/\d+(?=\||\s|$)/i);
-  if(existing)return existing[1];
-
-  const site=text.match(/(?:^|\b)(\d{4})_(\d{3})(?=-|\b)/);
-  if(site)return `OX_${site[1]}_${site[2]}_ZZ_01HW`;
-
-  return '[OLT-NAME]';
-}
-
-function loginBlock(mode,device,vendor,title){
-  const c=normalizeDevice(device);
-  const huaweiOltName=deriveHuaweiOltName(title,device);
-  if(mode==='ME')return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\nssh [username]@${c}\n\nPassword : [password]\n`;
-  if(vendor==='FIBERHOME_AN6000')return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${c!=='-'?c.toLowerCase():'[OLT-NAME]'}\n\nUser name : [username]\nUser password : [password]\n\nconfig\n`;
-  if(vendor==='FIBERHOME_AN5000')return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${c!=='-'?c.toLowerCase():'[OLT-NAME]'}\n\nUser name : [username]\nUser password : [password]\n`;
-  return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${huaweiOltName.toLowerCase()}\n\nUser name : [username]\nUser password : [password]\n\nenable\nconfig\n`;
-}
-
-function meCommands(device,intf,opts){
-  let out=loginBlock('ME',device,'ME','');const real=isRealMeInterface(intf),cli=real?intf.cli:'-',short=real?cli.replace(/\s+/g,''):'-',port=intf&&intf.portOnly?intf.portOnly:'-';out+=`\nDEVICE : ${device}\nPORT : ${real?cli:port}\n`;
-  if(opts.includes('mode'))out+=`\n# เข้า Mode แก้ไข / ออกจาก Interface\nsystem-view\n# quit\n`;
-  if(opts.includes('interface'))out+=real?`\n# Description / Port Status / Power / SFP / CRC\ndisplay interface description\ndisplay interface ${cli}\n`:`\n# ค้นหา Interface จริงก่อน\ndisplay interface description | include ${port}\n`;
-  if(opts.includes('crc'))out+=real?`\n# CRC / Error\ndisplay interface brief\ndisplay interface brief | include ${short}\ndisplay interface ${cli}\n`:`\n# CRC: ค้นหา Interface จริงก่อน\ndisplay interface description | include ${port}\n`;
-  if(opts.includes('optical'))out+=real?`\n# Optical Power / SFP\ndisplay interface ${cli}\n`:`\n# Optical: ค้นหา Interface จริงก่อน\ndisplay interface description | include ${port}\n`;
-  if(opts.includes('battery'))out+=`\n# Power / Battery / Hardware\ndisplay power\ndisplay device\ndisplay alarm active\ndisplay logbuffer\n\n# Optional เฉพาะรุ่นที่รองรับ\n# display battery information\n# display health\n`;
-  if(opts.includes('alarm'))out+=`\n# Alarm / Log\ndisplay alarm active\ndisplay logbuffer\n`;
-  if(opts.includes('topology'))out+=`\n# LLDP / Description / Topology\ndisplay lldp neighbor brief\ndisplay interface description${port!=='-'?` | include ${port}`:''}\n`;
-  if(opts.includes('config'))out+=real?`\n# Port Configuration\ndisplay current-configuration interface ${cli}\n`:`\n# ต้องหา Interface จริงก่อนดู Config\n`;
-  if(opts.includes('reset'))out+=real?`\n# DANGER: Clear Counter หลังได้รับอนุญาต\nreset counter interface ${cli}\n# ตรวจซ้ำ\ndisplay interface ${cli}\n# Observe อย่างน้อย 10 นาที\n`:`\n# Clear Counter ไม่พร้อม เพราะยังไม่พบ Interface จริง\n`;
-  if(opts.includes('bounce'))out+=real?`\n# DANGER: เช็ค Topology และขออนุญาตก่อนปิด Port\nsystem-view\ninterface ${cli}\n\n# ปิด Port\nshutdown\ncommit\n\n# เปิด Port\nundo shutdown\ncommit\n\n# ออกจาก Interface\nquit\n\n# ตรวจสอบหลังเปิด\ndisplay interface ${cli}\n# Observe อย่างน้อย 10 นาที\n`:`\n# Port Bounce ไม่พร้อม เพราะยังไม่พบ Interface จริง\n`;
-  return out;
-}
-
-function huaweiOltCommands(device,intf,opts,title,vendor){
-  let out=loginBlock('OLT',device,vendor,title);const slot=intf&&intf.slot?intf.slot:'[slot]',port=intf&&intf.port?intf.port:'[port]',card=vendor==='HUAWEI_5800'?'mpu':'mcu',model=vendor==='HUAWEI_5800'?'MA5800':'MA5608T';out+=`\nDEVICE : ${device}\nOLT MODEL : ${model}\nSLOT/PORT : 0/${slot}/${port}\n`;
-  if(opts.includes('mode'))out+=`\n# เข้า Mode แก้ไข / ออกจาก Interface\nenable\nconfig\n# quit\n`;
-  if(opts.includes('slot'))out+=`\n# Slot / Card\ndisplay board 0\n`;
-  if(opts.includes('interface'))out+=`\n# Port Status\ndisplay board 0/${slot}\n`;
-  if(opts.includes('topology'))out+=`\n# Port Description / LLDP / Topology\ndisplay lldp neighbor brief\n`;
-  if(opts.includes('optical'))out+=`\n# Optical Power\ninterface ${card} 0/${slot}\ndisplay port ddm-info ${port}\nquit\n`;
-  if(opts.includes('crc'))out+=`\n# CRC Count\ninterface ${card} 0/${slot}\ndisplay port statistics ${port}\nquit\n`;
-  if(opts.includes('battery'))out+=`\n# Power / Battery / AC Fail\ninterface emu 1\ndisplay power run info\nquit\ndisplay alarm active\ndisplay alarm active all\ndisplay logbuffer\n`;
-  if(opts.includes('alarm'))out+=`\n# Alarm / Log\ndisplay alarm active\ndisplay alarm active all\ndisplay logbuffer\n`;
-  if(opts.includes('config'))out+=`\n# Current Configuration\ndisplay current-configuration\n`;
-  if(opts.includes('ont'))out+=`\n# GPON / ONT Optical และ Battery State\ninterface gpon 0/${slot}\ndisplay ont optical-info ${slot} ${port} all\ndisplay ont info 0 ${slot} ${port} all\nquit\n`;
-  if(opts.includes('reset'))out+=`\n# DANGER: Clear Counter หลังได้รับอนุญาต\ninterface ${card} 0/${slot}\nreset port statistics ${port}\ndisplay port statistics ${port}\nquit\n# Observe อย่างน้อย 10 นาที\n`;
-  if(opts.includes('bounce'))out+=`\n# DANGER: เช็ค Topology และขออนุญาตก่อนปิด Port\ninterface ${card} 0/${slot}\n\n# ปิด Port\nshutdown ${port}\n\n# เปิด Port\nundo shutdown ${port}\n\n# ตรวจสอบหลังเปิด\ndisplay port ddm-info ${port}\ndisplay port statistics ${port}\nquit\n# Observe อย่างน้อย 10 นาที\n`;
-  return out;
-}
-
-function fiberhomeAn5000Commands(device,intf,opts){
-  let out=loginBlock('OLT',device,'FIBERHOME_AN5000','');const slot=intf&&intf.slot?intf.slot:'[slot]',port=intf&&intf.port?intf.port:'[port]';out+=`\nDEVICE : ${device}\nOLT MODEL : FiberHome AN5000\nSLOT/PORT : ${slot}/${port}\n`;
-  if(opts.includes('mode'))out+=`\n# ออกจาก Interface / กลับหนึ่งระดับ\ncd .\n`;
-  if(opts.includes('slot'))out+=`\n# Slot / Card\nshowcard\n`;
-  if(opts.includes('topology'))out+=`\n# Port Description / LLDP\ncd protocol\ncd lldp\nshow lldp neighbor_information brief\ncd .\ncd .\n`;
-  if(opts.includes('interface')||opts.includes('optical'))out+=`\n# Port Status / Optical Power\ncd interface\nshow uplink port opt-perf more-display\ncd .\n`;
-  if(opts.includes('crc'))out+=`\n# CRC / Performance\ncd maintenance\ncd performance\nshow uplink_his_perform slot ${slot} port ${port} type real index 0\ncd .\ncd .\n`;
-  if(opts.includes('alarm'))out+=`\n# ตรวจ Alarm / Log ตามสิทธิ์และ Software Version ของ AN5000\n`;
-  if(opts.includes('reset'))out+=`\n# DANGER: Clear Counter หลังได้รับอนุญาต\nclear uplink_port_perform_data slot ${slot} port all type real index 0 code all\n# Observe อย่างน้อย 10 นาที\n`;
-  if(opts.includes('bounce'))out+=`\n# DANGER: เช็ค Topology และขออนุญาตก่อนปิด Port\ncd interface\n\n# ปิด Port\nset uplink slot ${slot} port ${port} disable\n\n# เปิด Port\nset uplink slot ${slot} port ${port} enable\ncd .\n# Observe อย่างน้อย 10 นาที\n`;
-  return out;
-}
-
-function fiberhomeAn6000Commands(device,intf,opts){
-  let out=loginBlock('OLT',device,'FIBERHOME_AN6000','');const slot=intf&&intf.slot?intf.slot:'[slot]',port=intf&&intf.port?intf.port:'[port]';out+=`\nDEVICE : ${device}\nOLT MODEL : FiberHome AN6000\nSLOT/PORT : 1/${slot}/${port}\n`;
-  if(opts.includes('mode'))out+=`\n# เข้า Mode แก้ไข / ออกจาก Interface\nconfig\n# quit\n`;
-  if(opts.includes('slot'))out+=`\n# Slot / Card\nshow card\n`;
-  if(opts.includes('topology'))out+=`\n# Port Description / LLDP\nshow lldp neighbor-information brief\n`;
-  if(opts.includes('interface'))out+=`\n# Port Status\nshow uplink 1/${slot}\n`;
-  if(opts.includes('optical'))out+=`\n# Optical Power\ninterface eth 1/${slot}/${port}\nshow optical info\nquit\n`;
-  if(opts.includes('crc'))out+=`\n# CRC / Statistics\ninterface eth 1/${slot}/${port}\nshow statistics\nquit\n`;
-  if(opts.includes('alarm'))out+=`\n# ตรวจ Alarm / Log ตามสิทธิ์และ Software Version ของ AN6000\n`;
-  if(opts.includes('reset'))out+=`\n# AN6000: ยังไม่มีคำสั่ง Clear Counter ที่ยืนยันในชุดข้อมูลนี้\n# ไม่สร้างคำสั่งเปลี่ยนค่าเพื่อป้องกันการใช้คำสั่งผิด\n`;
-  if(opts.includes('bounce'))out+=`\n# DANGER: เช็ค Topology และขออนุญาตก่อนปิด Port\ninterface eth 1/${slot}/${port}\n\n# ปิด Port\nshutdown\n\n# เปิด Port\nno shutdown\nquit\n# Observe อย่างน้อย 10 นาที\n`;
-  return out;
-}
-
-function oltCommands(device,intf,opts,title){const vendor=selectedOltDevice(title,device);if(vendor==='FIBERHOME_AN5000')return fiberhomeAn5000Commands(device,intf,opts);if(vendor==='FIBERHOME_AN6000')return fiberhomeAn6000Commands(device,intf,opts);return huaweiOltCommands(device,intf,opts,title,vendor);}
-
-function generateSelected(){
-  const input=document.getElementById('jobInput').value;if(!input.trim()){alert('กรุณาวาง Job Ticket');return;}
-  const parsed=parseTicket(input),mode=selectedMode(),opts=selectedOptions(),ctx=chooseContext(parsed,mode);if(!opts.length){alert('กรุณาเลือกอย่างน้อย 1 หัวข้อคำสั่ง');return;}
-  let out=`========================================\nJOB SUMMARY\n========================================\n\nJOB TYPE : ${parsed.job}\nSITE PRIORITY : ${parsed.priority}\nMODE : ${mode}\nLOCAL : ${ctx.localDevice} ${ctx.localInterface?ctx.localInterface.display||ctx.localInterface.portOnly:'-'}\nPEER : ${ctx.peerDevice} ${ctx.peerInterface?ctx.peerInterface.display||ctx.peerInterface.portOnly:'-'}\n\n`;
-  out+=mode==='OLT'?oltCommands(ctx.localDevice,ctx.localInterface,opts,parsed.text):meCommands(ctx.localDevice,ctx.localInterface,opts);
-  if(document.getElementById('bothSides').checked&&ctx.peerDevice&&ctx.peerDevice!=='-'){
-    out+=`\n\n========================================\nPEER SIDE\n========================================\n\n`;
-    out+=isOlt(ctx.peerDevice)?oltCommands(ctx.peerDevice,ctx.peerInterface,opts,parsed.text):meCommands(ctx.peerDevice,ctx.peerInterface,opts);
-  }
-  out+=`\n\n========================================\nSAFETY NOTE\n========================================\n\n- Reset Counter และ Port Bounce ใช้เมื่อได้รับอนุญาตเท่านั้น\n- ตรวจ Description / LLDP / Topology ก่อน shutdown\n- ME/MME ต้อง commit หลัง shutdown และ undo shutdown\n- หลังเปลี่ยนค่าให้ Observe อย่างน้อย 10 นาที\n`;
-  document.getElementById('result').value=out.replace(/\n{3,}/g,'\n\n').trim();
-}
-
-function updateModeUi(){document.getElementById('oltDeviceRow').style.display=selectedMode()==='OLT'?'flex':'none';}
-document.querySelectorAll('input[name="mode"]').forEach(r=>r.addEventListener('change',updateModeUi));
-function presetForMode(){const r=selectedMode()==='OLT'?['mode','slot','interface','topology','optical','crc','battery','alarm']:['mode','interface','topology','optical','crc','battery','alarm'];document.querySelectorAll('#commandOptions input').forEach(x=>x.checked=r.includes(x.value));}
-function toggleAllOptions(){const b=[...document.querySelectorAll('#commandOptions input')],e=b.some(x=>!x.checked);b.forEach(x=>x.checked=e);}
-function clearAll(){document.getElementById('jobInput').value='';document.getElementById('result').value='';}
-function copyResult(){const b=document.getElementById('result');if(!b.value.trim()){alert('ยังไม่มีข้อความให้ Copy');return;}navigator.clipboard.writeText(b.value).then(()=>alert('Copy เรียบร้อยแล้ว')).catch(()=>{b.select();document.execCommand('copy');alert('Copy เรียบร้อยแล้ว');});}
-updateModeUi();
-</script>
-</body>
-</html>
+function isOlt(n){return/^(OX_|OLT)/i.test(n||'')}function isReal(i){return i&&['GigabitEthernet','10GE','25GE','40GE','100GE'].includes(i.type)}
+function chooseContext(p,mode){if(mode==='OLT'){const x=p.links.find(v=>isOlt(v.localDevice)||isOlt(v.peerDevice));if(x)return isOlt(x.peerDevice)?{localDevice:x.peerDevice,localInterface:x.peerInterface,peerDevice:x.localDevice,peerInterface:x.localInterface}:x;}const x=p.links.find(v=>!isOlt(v.localDevice))||p.links[0];return x||{localDevice:'-',localInterface:null,peerDevice:'-',peerInterface:null};}
+function opts(){return[...document.querySelectorAll('#commandOptions input:checked')].map(x=>x.value)}function mode(){return document.querySelector('input[name=mode]:checked').value}
+function loginBlock(kind,device,title){if(kind==='ME')return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${siteCode(device)}\n`;
+ let n=normalizeDevice(device);if(!/^OX_/i.test(n)){const m=cleanText(title).match(/(?:^|\b)(\d{4})_(\d{3})(?=-|\b)/);n=m?`OX_${m[1]}_${m[2]}_ZZ_01HW`:'[OLT-NAME]';}return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${n.toLowerCase()}\n\nUser name : [username]\nUser password : [password]\n\nenable\nconfig\n`;}
+function meCommands(device,intf,o){let out=loginBlock('ME',device,'');const cli=isReal(intf)?intf.cli:'-',short=isReal(intf)?cli.replace(/\s/g,''):'-';out+=`\nDEVICE : ${siteCode(device)}\nPORT : ${cli}\n`;if(o.includes('mode'))out+='\n# เข้า Mode\nsystem-view\n# quit\n';if(o.includes('interface'))out+=`\n# Port Status\ndisplay interface ${cli}\n`;if(o.includes('crc'))out+=`\n# CRC / Error\ndisplay interface brief | include ${short}\ndisplay interface ${cli}\n`;if(o.includes('optical'))out+=`\n# Optical Power / SFP\ndisplay interface ${cli}\n`;if(o.includes('topology'))out+='\n# LLDP / Description\ndisplay lldp neighbor brief\ndisplay interface description\n';if(o.includes('alarm'))out+='\n# Alarm / Log\ndisplay alarm active\ndisplay logbuffer\n';if(o.includes('config'))out+=`\n# Configuration\ndisplay current-configuration interface ${cli}\n`;if(o.includes('reset'))out+=`\n# DANGER: หลังได้รับอนุญาต\nreset counter interface ${cli}\n`;if(o.includes('bounce'))out+=`\n# DANGER: หลังได้รับอนุญาต\nsystem-view\ninterface ${cli}\nshutdown\ncommit\nundo shutdown\ncommit\nquit\n`;return out;}
+function oltCommands(device,intf,o,title){let out=loginBlock('OLT',device,title),slot=intf?.slot||'[slot]',port=intf?.port||'[port]';out+=`\nDEVICE : ${device}\nSLOT/PORT : 0/${slot}/${port}\n`;if(o.includes('slot'))out+='\ndisplay board 0\n';if(o.includes('interface'))out+=`\ndisplay board 0/${slot}\n`;if(o.includes('optical'))out+=`\ninterface mcu 0/${slot}\ndisplay port ddm-info ${port}\nquit\n`;if(o.includes('crc'))out+=`\ninterface mcu 0/${slot}\ndisplay port statistics ${port}\nquit\n`;if(o.includes('alarm'))out+='\ndisplay alarm active\ndisplay logbuffer\n';return out;}
+function generateSelected(){const input=jobInput.value;if(!input.trim())return alert('กรุณาวาง Job Ticket');const p=parseTicket(input),m=mode(),o=opts(),c=chooseContext(p,m);if(!p.links.length)return alert('ไม่พบรูปแบบอุปกรณ์และพอร์ตใน Title');let out=`========================================\nJOB SUMMARY\n========================================\n\nJOB TYPE : ${p.job}\nSITE PRIORITY : ${p.priority}\nMODE : ${m}\nLOCAL : ${m==='ME'?siteCode(c.localDevice):c.localDevice} ${c.localInterface?.display||'-'}\nPEER : ${isOlt(c.peerDevice)?c.peerDevice:siteCode(c.peerDevice)} ${c.peerInterface?.display||'-'}\n\n`;out+=m==='OLT'?oltCommands(c.localDevice,c.localInterface,o,p.text):meCommands(c.localDevice,c.localInterface,o);if(bothSides.checked&&c.peerDevice&&c.peerDevice!=='-'){out+='\n\n========================================\nPEER SIDE\n========================================\n\n';out+=isOlt(c.peerDevice)?oltCommands(c.peerDevice,c.peerInterface,o,p.text):meCommands(c.peerDevice,c.peerInterface,o)}result.value=out.replace(/\n{3,}/g,'\n\n').trim()}
+function updateModeUi(){oltRow.style.display=mode()==='OLT'?'flex':'none'}document.querySelectorAll('input[name=mode]').forEach(x=>x.onchange=updateModeUi);
+function presetForMode(){const a=mode()==='OLT'?['mode','slot','interface','topology','optical','crc','battery','alarm']:['mode','interface','topology','optical','crc','battery','alarm'];document.querySelectorAll('#commandOptions input').forEach(x=>x.checked=a.includes(x.value))}
+function toggleAllOptions(){const a=[...document.querySelectorAll('#commandOptions input')],v=a.some(x=>!x.checked);a.forEach(x=>x.checked=v)}function clearAll(){jobInput.value='';result.value=''}function copyResult(){if(!result.value.trim())return alert('ยังไม่มีข้อความให้ Copy');navigator.clipboard.writeText(result.value).then(()=>alert('Copy เรียบร้อยแล้ว'))}updateModeUi();
+</script></body></html>
