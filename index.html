@@ -30,7 +30,42 @@ function extractOltNameFromTitle(title){
  return site?`OX_${site[1]}_${site[2]}_ZZ_01HW`:'[OLT-NAME]';
 }
 function loginBlock(mode,device,vendor,title=""){const c=normalizeDevice(device);if(mode==='ME')return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\nssh [username]@${c}\nPassword : [password]\n`;if(vendor.startsWith('HUAWEI'))return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${(c!=='-'?c:extractOltNameFromTitle(title)).toLowerCase()}\nUser name : [username]\nUser password : [password]\nenable\nconfig\n`;return`========================================\nLOGIN / REMOTE ACCESS\n========================================\n\ntelnet ${c.toLowerCase()}\nUser name : [username]\nUser password : [password]\n${vendor==='FIBERHOME_AN6000'?'config':''}\n`}
-function meCommands(device,intf,opts){let o=loginBlock('ME',device,'ME'),real=isRealMeInterface(intf),cli=real?intf.cli:'-',short=real?cli.replace(/\s/g,''):'-',port=intf?.portOnly||'-',discovery=port==='-'?'display interface description':`display interface description | include ${port}`;o+=`\nDEVICE : ${device}\nPORT : ${real?cli:port}\n`;if(opts.includes('mode'))o+=`\n# เข้า/ออก Mode\nsystem-view\n# quit\n`;if(opts.includes('interface'))o+=real?`\n# Port Status\ndisplay interface description\ndisplay interface ${cli}\n`:`\n# ค้นหา Interface จริง\n${discovery}\n`;if(opts.includes('topology'))o+=`\n# Description / LLDP\ndisplay lldp neighbor brief\n${discovery}\n`;if(opts.includes('optical'))o+=real?`\n# Optical / SFP\ndisplay interface ${cli}\n`:`\n# Optical: ค้นหาชนิด Interface ก่อน\n${discovery}\n`;if(opts.includes('crc'))o+=real?`\n# CRC / Statistics\ndisplay interface brief\ndisplay interface brief | include ${short}\ndisplay interface ${cli}\n`:`\n# CRC: ค้นหาชนิด Interface ก่อน\n${discovery}\n`;if(opts.includes('battery'))o+=`\n# Power / Battery\ndisplay power\ndisplay device\ndisplay alarm active\ndisplay logbuffer\n`;if(opts.includes('alarm'))o+=`\n# Alarm / Log\ndisplay alarm active\ndisplay logbuffer\n`;if(opts.includes('config')&&real)o+=`\n# Configuration\ndisplay current-configuration interface ${cli}\n`;if(opts.includes('reset')&&real)o+=`\n# DANGER: Clear Counter\nreset counter interface ${cli}\ndisplay interface ${cli}\n`;if(opts.includes('bounce')&&real)o+=`\n# DANGER: ตรวจ Topology ก่อน\nsystem-view\ninterface ${cli}\nshutdown\ncommit\nundo shutdown\ncommit\nquit\ndisplay interface ${cli}\n`;return o}
+function meCommands(device,intf,opts){
+  let o=loginBlock('ME',device,'ME');
+  const real=isRealMeInterface(intf);
+  const port=intf?.portOnly||'-';
+  const cli=real?intf.cli:'-';
+  const candidate=(!real&&port!=='-')?`GigabitEthernet ${port}`:null;
+  const candidateShort=candidate?`GigabitEthernet${port}`:'';
+  const discovery=port==='-'?'display interface description':`display interface description | include ${port}`;
+  o+=`\nDEVICE : ${device}\nPORT : ${real?cli:port}\n`;
+
+  // Show each read-only check once, rather than repeating it for each checkbox.
+  const wantsPort=opts.some(x=>['interface','optical','crc'].includes(x));
+  if(!real && port!=='-' && (wantsPort||opts.includes('topology')||opts.includes('config'))){
+    o+=`\n# ค้นหาชนิด Interface จริงจากอุปกรณ์ก่อน\n${discovery}\n`;
+    if(wantsPort){
+      o+=`\n# คำสั่งทดลอง: สมมติว่า Peer เป็น GigabitEthernet (ยังไม่ยืนยันจาก Title)\ndisplay interface ${candidate}\n`;
+      if(opts.includes('crc'))o+=`display interface brief | include ${candidateShort}\n`;
+      o+=`# หาก Description พบ 25GE หรือ 100GE ให้ใช้ชนิด Interface ที่พบจริงแทน\n`;
+    }
+  }else if(!real&&port==='-'&&(wantsPort||opts.includes('topology'))){
+    o+=`\n# ไม่พบ Port จาก Title\n${discovery}\n`;
+  }
+  if(real){
+    if(wantsPort)o+=`\n# Interface Status / Optical / CRC\ndisplay interface ${cli}\n`;
+    if(opts.includes('crc'))o+=`\n# CRC Summary\ndisplay interface brief\ndisplay interface brief | include ${cli.replace(/\s/g,'')}\n`;
+    if(opts.includes('topology'))o+=`\n# Description\n${discovery}\n`;
+  }
+  if(opts.includes('topology'))o+=`\n# LLDP\ndisplay lldp neighbor brief\n`;
+  if(opts.includes('battery'))o+=`\n# Power / Battery\ndisplay power\ndisplay device\ndisplay alarm active\ndisplay logbuffer\n`;
+  if(opts.includes('alarm'))o+=`\n# Alarm / Log\ndisplay alarm active\ndisplay logbuffer\n`;
+  if(opts.includes('config'))o+=real?`\n# Configuration\ndisplay current-configuration interface ${cli}\n`:`\n# Configuration: ยืนยันชนิด Interface ก่อน\n`;
+  if(opts.includes('mode')&&!opts.includes('bounce'))o+=`\n# เข้า/ออก Mode (ใช้เมื่อต้องแก้ Configuration)\n# system-view\n# quit\n`;
+  if(opts.includes('reset'))o+=real?`\n# DANGER: Clear Counter หลังได้รับอนุญาต\nreset counter interface ${cli}\ndisplay interface ${cli}\n`:`\n# ไม่สร้าง Reset Counter เพราะยังไม่ยืนยันชนิด Interface\n`;
+  if(opts.includes('bounce'))o+=real?`\n# DANGER: ตรวจ Topology และขออนุญาตก่อน\nsystem-view\ninterface ${cli}\nshutdown\ncommit\nundo shutdown\ncommit\nquit\ndisplay interface ${cli}\n`:`\n# ไม่สร้าง Port Bounce เพราะยังไม่ยืนยันชนิด Interface\n`;
+  return o;
+}
 function oltCommands(device,intf,opts,title){const v=selectedOltDevice(title,device),slot=intf?.slot||'[slot]',port=intf?.port||'[port]';let o=loginBlock('OLT',device,v,title);if(v==='FIBERHOME_AN5000'){if(opts.includes('slot'))o+='\nshowcard\n';if(opts.includes('topology'))o+='\ncd protocol\ncd lldp\nshow lldp neighbor_information brief\ncd .\ncd .\n';if(opts.includes('interface')||opts.includes('optical'))o+='\ncd interface\nshow uplink port opt-perf more-display\ncd .\n';if(opts.includes('crc'))o+=`\ncd maintenance\ncd performance\nshow uplink_his_perform slot ${slot} port ${port} type real index 0\ncd .\ncd .\n`;if(opts.includes('reset'))o+=`\nclear uplink_port_perform_data slot ${slot} port all type real index 0 code all\n`;if(opts.includes('bounce'))o+=`\ncd interface\nset uplink slot ${slot} port ${port} disable\nset uplink slot ${slot} port ${port} enable\ncd .\n`;return o}if(v==='FIBERHOME_AN6000'){if(opts.includes('slot'))o+='\nshow card\n';if(opts.includes('topology'))o+='\nshow lldp neighbor-information brief\n';if(opts.includes('interface'))o+=`\nshow uplink 1/${slot}\n`;if(opts.includes('optical'))o+=`\ninterface eth 1/${slot}/${port}\nshow optical info\nquit\n`;if(opts.includes('crc'))o+=`\ninterface eth 1/${slot}/${port}\nshow statistics\nquit\n`;if(opts.includes('bounce'))o+=`\ninterface eth 1/${slot}/${port}\nshutdown\nno shutdown\nquit\n`;return o}if(intf?.type==='GPON'){
   o+=`\nDEVICE : ${device}\nPON : ${intf.display}\n# PON Port (ไม่ใช่ MCU Uplink)\ndisplay board 0\n# ยืนยัน Frame/Slot/Port จาก Board และ Topology ก่อนใช้งาน\n`;
   if(opts.includes('interface')||opts.includes('topology')||opts.includes('ont'))o+=`\ninterface gpon 0/${slot}\n# ตรวจ PON/ONT บน Port ${port} ตามรุ่นและสิทธิ์\ndisplay ont info 0 ${slot} ${port} all\nquit\n`;
